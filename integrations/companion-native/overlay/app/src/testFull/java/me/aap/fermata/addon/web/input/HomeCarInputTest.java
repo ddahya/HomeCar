@@ -10,7 +10,11 @@ final class HomeCarInputTest {
         assertEquals(Command.UP, InputPolicy.key("BMW", KEYCODE_DPAD_UP, false));
         assertEquals(Command.DOWN, InputPolicy.key("BMW", KEYCODE_DPAD_DOWN, false));
         assertEquals(Command.LEFT, InputPolicy.key("BMW", KEYCODE_DPAD_LEFT, false));
+        assertEquals(Command.LEFT, InputPolicy.key("BMW", KEYCODE_DPAD_UP_LEFT, false));
+        assertEquals(Command.LEFT, InputPolicy.key("BMW", KEYCODE_DPAD_DOWN_LEFT, false));
         assertEquals(Command.RIGHT, InputPolicy.key("BMW", KEYCODE_DPAD_RIGHT, false));
+        assertEquals(Command.RIGHT, InputPolicy.key("BMW", KEYCODE_DPAD_UP_RIGHT, false));
+        assertEquals(Command.RIGHT, InputPolicy.key("BMW", KEYCODE_DPAD_DOWN_RIGHT, false));
         assertEquals(Command.CONFIRM, InputPolicy.key("BMW", KEYCODE_DPAD_CENTER, false));
         assertEquals(Command.BACK, InputPolicy.key("BMW", KEYCODE_BACK, false));
     }

@@ -18,8 +18,12 @@ final class InputPolicy {
             case KEYCODE_BACK: return Command.BACK;
             case KEYCODE_DPAD_UP: return "MERCEDES".equals(profile) ? Command.PREVIOUS : Command.UP;
             case KEYCODE_DPAD_DOWN: return "MERCEDES".equals(profile) ? Command.NEXT : Command.DOWN;
-            case KEYCODE_DPAD_LEFT: return Command.LEFT;
-            case KEYCODE_DPAD_RIGHT: return Command.RIGHT;
+            case KEYCODE_DPAD_LEFT:
+            case KEYCODE_DPAD_UP_LEFT:
+            case KEYCODE_DPAD_DOWN_LEFT: return Command.LEFT;
+            case KEYCODE_DPAD_RIGHT:
+            case KEYCODE_DPAD_UP_RIGHT:
+            case KEYCODE_DPAD_DOWN_RIGHT: return Command.RIGHT;
             default: return Command.PASS;
         }
     }
