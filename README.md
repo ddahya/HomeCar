@@ -31,9 +31,12 @@ HomeCar+ 2.0 is an independent open-source fork integrating the native full-flav
 
 HomeCar displays a configurable Home Assistant dashboard in a dedicated Android Auto interface. It is a community project based on the open-source Fermata Media Player codebase.
 
-> **Existing 1.x pre-release: v1.0.0-rc.4.** Device and head-unit compatibility varies; the APK is debug-signed and intended for parked testing.
+> **Existing 1.x pre-release: v1.0.0-rc.4.** The maintainer reported successful BMW iDrive and Mercedes COMAND profile tests in Android Auto DHU. Device and head-unit compatibility varies; the APK is debug-signed and intended for parked testing.
 
 ## What HomeCar provides
+
+- First-run offline welcome screen; configure your own server on the phone.
+- Three public vehicle control choices: touchscreen, BMW iDrive and Mercedes-Benz COMAND. Rotation scrolls, tilt selects, press activates and BACK returns. Advanced diagnostics remain optional.
 
 - A dedicated Home Assistant WebView with configurable server URL (HTTPS domain or local HTTP address).
 - Persistent Home Assistant cookies, application preferences and navigation state, subject to Android WebView and OS lifecycle limits.
@@ -63,7 +66,7 @@ HomeCar displays a configurable Home Assistant dashboard in a dedicated Android 
 - [Shizuku (RikkaApps, official GitHub)](https://github.com/RikkaApps/Shizuku/releases)
 - [Step-by-step installation, debugging, and recovery guide](docs/INSTALACION_ANDROID_AUTO.md)
 
-## RC2 validation status
+## Historical RC2 validation status
 
 | Check | Status |
 | --- | --- |
@@ -77,7 +80,9 @@ HomeCar displays a configurable Home Assistant dashboard in a dedicated Android 
 | Compatibility across devices/Android Auto releases | **Not guaranteed**; several open issues |
 | Security audit and release signing | **Not complete** |
 
-See [RC2 release notes](CHANGELOG.md) and [test matrix](docs/PRUEBAS_RC2.md).
+**Controller development background (RC3):** [controller setup and calibration](docs/rc3/BETA.md) · [test results and vehicle matrix](docs/rc3/VALIDATION.md) · [build the isolated beta](docs/rc3/BUILD.md). OEM acceptance requires parked testing.
+
+See [RC4 candidate notes](docs/RC4_RELEASE.md), [RC2 release notes](CHANGELOG.md) and [test matrix](docs/PRUEBAS_RC2.md).
 
 ## How to build
 
