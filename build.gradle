@@ -36,6 +36,7 @@ buildscript {
 
     repositories {
         google()
+        maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }
         mavenCentral()
         gradlePluginPortal()
     }
@@ -49,6 +50,7 @@ buildscript {
 allprojects {
     repositories {
         google()
+        maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }
         mavenCentral()
         gradlePluginPortal()
     }
@@ -100,7 +102,7 @@ subprojects {
 
         packagingOptions {
             resources {
-                excludes += ['META-INF/*.version']
+                excludes += ['META-INF/*.version', 'META-INF/LICENSE.md', 'META-INF/NOTICE.md']
             }
         }
 
