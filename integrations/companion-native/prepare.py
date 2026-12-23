@@ -133,19 +133,29 @@ def main():
     patch(APP+"AndroidManifest.xml",'android:label="@string/app_name"','android:label="@string/homecar_app_name"')
     patch(APP+"AndroidManifest.xml",'android:icon="@mipmap/ic_launcher"','android:icon="@drawable/homecar_launcher"')
     patch(APP+"AndroidManifest.xml",'android:roundIcon="@mipmap/ic_launcher_round"','android:roundIcon="@drawable/homecar_launcher"')
-    patch(APP+"AndroidManifest.xml",
-          '''            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>''',
-          '''            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/homecar_shortcuts"
-                tools:replace="android:resource" />''')
+    patch("app/src/debug/res/xml/shortcuts.xml",
+          '''    <shortcut
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher_dev_playground"
+        android:roundIcon="@mipmap/ic_launcher_dev_playground_round"
+        android:shortcutId="dev"
+        android:shortcutShortLabel="@string/dev_playground_label">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetClass="io.homeassistant.companion.android.developer.DevPlaygroundActivity"
+            android:targetPackage="io.homeassistant.companion.android.debug" />
+    </shortcut>''',
+          '''    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/homecar_launcher"
+        android:shortcutId="homecar_settings"
+        android:shortcutShortLabel="@string/homecar_settings_short"
+        android:shortcutLongLabel="@string/homecar_settings_long">
+        <intent
+            android:action="android.intent.action.APPLICATION_PREFERENCES"
+            android:targetClass="io.homeassistant.companion.android.settings.SettingsActivity"
+            android:targetPackage="com.renanespinar.homecar.companion.debug" />
+    </shortcut>''')
     patch(APP+"AndroidManifest.xml",
           '''        <activity
             android:name=".settings.SettingsActivity"
