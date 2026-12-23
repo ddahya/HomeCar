@@ -144,7 +144,8 @@ def main():
             </intent-filter>
             <meta-data
                 android:name="android.app.shortcuts"
-                android:resource="@xml/homecar_shortcuts" />''')
+                android:resource="@xml/homecar_shortcuts"
+                tools:replace="android:resource" />''')
     patch(APP+"AndroidManifest.xml",
           '''        <activity
             android:name=".settings.SettingsActivity"
