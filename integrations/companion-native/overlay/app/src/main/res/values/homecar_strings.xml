@@ -2,4 +2,6 @@
 <resources>
     <string name="homecar_app_name">HomeCar+</string>
     <string name="homecar_projection_name">HomeCar+</string>
+    <string name="homecar_settings_short">Settings</string>
+    <string name="homecar_settings_long">HomeCar+ Settings</string>
 </resources>

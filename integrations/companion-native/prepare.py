@@ -133,6 +133,36 @@ def main():
     patch(APP+"AndroidManifest.xml",'android:label="@string/app_name"','android:label="@string/homecar_app_name"')
     patch(APP+"AndroidManifest.xml",'android:icon="@mipmap/ic_launcher"','android:icon="@drawable/homecar_launcher"')
     patch(APP+"AndroidManifest.xml",'android:roundIcon="@mipmap/ic_launcher_round"','android:roundIcon="@drawable/homecar_launcher"')
+    patch(APP+"AndroidManifest.xml",
+          '''            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>''',
+          '''            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/homecar_shortcuts" />''')
+    patch(APP+"AndroidManifest.xml",
+          '''        <activity
+            android:name=".settings.SettingsActivity"
+            android:parentActivityName=".launch.LaunchActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize"
+            android:theme="@style/Theme.HomeAssistant.Config" />''',
+          '''        <activity
+            android:name=".settings.SettingsActivity"
+            android:parentActivityName=".launch.LaunchActivity"
+            android:exported="true"
+            android:configChanges="orientation|screenSize"
+            android:theme="@style/Theme.HomeAssistant.Config">
+            <intent-filter>
+                <action android:name="android.intent.action.APPLICATION_PREFERENCES" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>''')
     settings=APP+"kotlin/io/homeassistant/companion/android/settings/SettingsFragment.kt"
     patch(settings,'        setPreferencesFromResource(R.xml.preferences, rootKey)',
           '''        setPreferencesFromResource(R.xml.preferences, rootKey)
