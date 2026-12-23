@@ -12,6 +12,7 @@ import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.ViewGroup;
 import android.view.ViewConfiguration;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceError;
 import android.webkit.WebView;
@@ -40,6 +41,7 @@ public final class HomeCarProjectionActivity extends CarActivity {
     private String origin;
     private String script;
     private Job gate;
+    private HomeCarIntegration.ProjectionConfig lastConfig;
     private ProjectionAuthBridge authBridge;
     private boolean disposed, ready;
     private int generation;
@@ -130,6 +132,7 @@ public final class HomeCarProjectionActivity extends CarActivity {
 
     @SuppressLint("SetJavaScriptEnabled")
     private void createWeb(HomeCarIntegration.ProjectionConfig config) {
+        lastConfig = config;
         String url = config.getUrl();
         if (!allowed(url)) throw new IllegalStateException("Invalid projection origin");
         resumeKey = config.getResumeKey();
@@ -192,6 +195,23 @@ public final class HomeCarProjectionActivity extends CarActivity {
             }
             @Override public void onReceivedError(WebView v, WebResourceRequest req, WebResourceError err) {
                 if (req.isForMainFrame()) { stage("Dashboard load error: " + err.getErrorCode()); ready=false; status.setVisibility(android.view.View.VISIBLE); status.setText("Connection failed. Check the phone settings."); }
+            }
+            @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail detail) {
+                stage("WebView render process gone; recreating");
+                ready = false;
+                if (authBridge != null) { authBridge.close(); authBridge = null; }
+                if (web != null) { root.removeView(web); web.destroy(); web = null; }
+                if (!disposed && lastConfig != null) {
+                    status.setVisibility(android.view.View.VISIBLE);
+                    status.setText("Reconnecting to Home Assistant…");
+                    resumeHandler.post(() -> {
+                        if (!disposed && lastConfig != null) {
+                            try { createWeb(lastConfig); }
+                            catch (Exception error) { stage("WebView recreate failed: " + error.getClass().getSimpleName()); }
+                        }
+                    });
+                }
+                return true;
             }
         });
         root.addView(web,new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,0,1));
@@ -272,8 +292,7 @@ public final class HomeCarProjectionActivity extends CarActivity {
         restorePath = null;
         int count = detents.steps(event.getDeviceId(), event.getSource(), axis, delta, event.getEventTime());
         if (count == 0) return true;
-        boolean forward = (axis == MotionEvent.AXIS_VSCROLL) ? (count < 0) : (count > 0);
-        String dir = forward ? "NEXT" : "PREVIOUS";
+        String dir = (count > 0) ? "NEXT" : "PREVIOUS";
         for (int i = 0; i < Math.abs(count); i++) dom("move('" + dir + "')");
         return true;
     }
@@ -326,7 +345,16 @@ public final class HomeCarProjectionActivity extends CarActivity {
     @Override public void onResume() {
         super.onResume();
         paused = false;
-        if (web!=null) { web.onResume(); scheduleSample(250); }
+        if (web!=null) {
+            web.onResume();
+            web.resumeTimers();
+            web.invalidate();
+            web.requestFocus();
+            scheduleSample(250);
+        } else if (!disposed && lastConfig != null) {
+            try { createWeb(lastConfig); }
+            catch (Exception error) { stage("Resume recreate failed: " + error.getClass().getSimpleName()); }
+        }
     }
     @Override public void onDestroy() {
         stage("Projection destroyed");

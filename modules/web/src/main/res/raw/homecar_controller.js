@@ -132,15 +132,23 @@
     };
     const origin = center(selected);
     let best = null, score = Infinity;
+    let fallback = null, fallbackScore = Infinity;
     for (const el of list) {
+      if (el === selected) continue;
       const point = center(el);
       const forward = sign * (point[horizontal ? 0 : 1] - origin[horizontal ? 0 : 1]);
       const lateral = Math.abs(point[horizontal ? 1 : 0] - origin[horizontal ? 1 : 0]);
-      if (forward <= 1 || lateral > forward * 2) continue;
-      const distance = forward + 3*lateral;
-      if (distance < score) { best = el; score = distance; }
+      if (forward <= 1) continue;
+      if (lateral <= forward * 2) {
+        const distance = forward + 3*lateral;
+        if (distance < score) { best = el; score = distance; }
+      } else {
+        const distance = forward + 2*lateral;
+        if (distance < fallbackScore) { fallback = el; fallbackScore = distance; }
+      }
     }
-    return best ? focus(best) : "edge";
+    const target = best || fallback;
+    return target ? focus(target) : "edge";
   }
   function hit(el, x, y) {
     let top = document.elementFromPoint(x, y);
