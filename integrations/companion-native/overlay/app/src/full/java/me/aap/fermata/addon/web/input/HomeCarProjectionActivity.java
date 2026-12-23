@@ -272,7 +272,8 @@ public final class HomeCarProjectionActivity extends CarActivity {
         restorePath = null;
         int count = detents.steps(event.getDeviceId(), event.getSource(), axis, delta, event.getEventTime());
         if (count == 0) return true;
-        String dir = ((count > 0) == (axis == MotionEvent.AXIS_HSCROLL)) ? "NEXT" : "PREVIOUS";
+        boolean forward = (axis == MotionEvent.AXIS_VSCROLL) ? (count < 0) : (count > 0);
+        String dir = forward ? "NEXT" : "PREVIOUS";
         for (int i = 0; i < Math.abs(count); i++) dom("move('" + dir + "')");
         return true;
     }

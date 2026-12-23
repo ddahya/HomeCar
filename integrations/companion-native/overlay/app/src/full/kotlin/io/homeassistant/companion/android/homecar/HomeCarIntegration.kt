@@ -212,10 +212,10 @@ object HomeCarIntegration {
                 val intent = LaunchActivity.newInstance(
                     context,
                     LaunchActivity.DeepLink.NavigateTo(
-                        FrontendTarget.fromRawPath("/profile/general"),
+                        FrontendTarget.Path("/profile?disable_km"),
                         ServerManager.SERVER_ID_ACTIVE,
                     ),
-                ).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                ).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK)
                 context.startActivity(intent)
                 true
             }
