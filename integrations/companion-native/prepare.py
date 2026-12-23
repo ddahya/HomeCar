@@ -195,10 +195,11 @@ private data object IgnoreHomeCarProjectionSdkDiskReadWrite : IgnoreViolationRul
     patch(full,'        <meta-data android:name="io.sentry.auto-init" android:value="false" />',
           '''        <meta-data android:name="io.sentry.auto-init" android:value="false" />
         <service android:name="me.aap.fermata.addon.web.input.HomeCarProjectionService"
+            android:intentMatchingFlags="none"
             android:label="@string/homecar_projection_name"
             android:icon="@drawable/homecar_launcher"
             android:enabled="true" android:exported="true"
-            tools:ignore="ExportedService">
+            tools:ignore="ExportedService,NewApi">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="com.google.android.gms.car.category.CATEGORY_PROJECTION" />
