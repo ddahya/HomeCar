@@ -96,6 +96,7 @@ public final class HomeCarProjectionActivity extends CarActivity {
         status.setText("Connecting to Home Assistant…");
         status.setPadding(20,20,20,20);
         root.addView(status);
+        root.setOnKeyListener((v, code, event) -> route(event));
         root.setOnGenericMotionListener((v, event) -> routeScroll(event));
         setContentView(root);
         stage("Projection content attached");
@@ -162,6 +163,7 @@ public final class HomeCarProjectionActivity extends CarActivity {
         web.getSettings().setJavaScriptCanOpenWindowsAutomatically(false);
         web.getSettings().setSupportMultipleWindows(false);
         web.getSettings().setMixedContentMode(android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        web.setFocusable(true);
         web.setFocusableInTouchMode(true);
         web.setOnKeyListener((v, code, event) -> route(event));
         web.setOnGenericMotionListener((v, event) -> routeScroll(event));
@@ -301,6 +303,9 @@ public final class HomeCarProjectionActivity extends CarActivity {
         if (disposed || event.getAction() == KeyEvent.ACTION_MULTIPLE) return false;
         if (event.getAction() == KeyEvent.ACTION_DOWN) restorePath = null;
         Command c = InputPolicy.key(HomeCarIntegration.profile(HomeCarProjectionActivity.this),event.getKeyCode(),event.isShiftPressed());
+        if (event.getAction() == KeyEvent.ACTION_DOWN) {
+            android.util.Log.i("HomeCarProjection", "key code=" + event.getKeyCode() + " cmd=" + c + " ready=" + ready);
+        }
         if (c == Command.PASS) return false;
         boolean release = event.getAction() == KeyEvent.ACTION_UP;
         if (HomeCarIntegration.diagnostics(HomeCarProjectionActivity.this)) HomeCarDiagnostics.key(event,c,true);

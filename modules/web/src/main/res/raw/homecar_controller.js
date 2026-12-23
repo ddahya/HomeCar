@@ -4,6 +4,7 @@
   if (window.homeCarController) return;
   let selected = null;
   let armed = null;
+  let lastConfirmedText = "";
   let temporaryTab = false;
   let expectedKeyTarget = null;
   let keyExpiry = 0;
@@ -115,11 +116,70 @@
     paint();
     return "focused";
   }
+  function labelOf(el) {
+    return (el.innerText || el.getAttribute("aria-label") || el.getAttribute("title") || "").trim().toLowerCase();
+  }
+  function findAnchor(list) {
+    const activeSel = '[aria-selected="true"],[aria-current="page"],[aria-current="true"],.active,.selected,.iron-selected';
+    for (let i = 0; i < list.length; i++) {
+      let cur = list[i];
+      for (let d = 0; d < 4 && cur; d++, cur = parent(cur)) {
+        if (cur instanceof Element && cur.matches(activeSel)) return i;
+      }
+    }
+    const path = (location.pathname || "").toLowerCase().replace(/\/+$/, "");
+    const slug = path.split("/").filter(Boolean).pop() || "";
+    for (let i = 0; i < list.length; i++) {
+      const href = (list[i].getAttribute("href") || "").toLowerCase().replace(/\/+$/, "");
+      if (href && (href === path || (slug && href.endsWith("/" + slug)))) return i;
+    }
+    if (slug) {
+      const normSlug = slug.replace(/[-_]+/g, " ");
+      for (let i = 0; i < list.length; i++) {
+        const t = labelOf(list[i]);
+        if (t && (t === slug || t === normSlug)) return i;
+      }
+    }
+    if (lastConfirmedText) {
+      for (let i = 0; i < list.length; i++) {
+        if (labelOf(list[i]) === lastConfirmedText) return i;
+      }
+    }
+    return -1;
+  }
+  function scrollVertical(delta) {
+    const roots = [document], seen = new Set();
+    let best = document.scrollingElement;
+    while (roots.length && seen.size < 40) {
+      const r = roots.shift(); if (seen.has(r)) continue; seen.add(r);
+      for (const e of r.querySelectorAll("home-assistant,home-assistant-main,partial-panel-resolver,ha-panel-lovelace,hui-root,ha-drawer,ha-app-layout,#view,#content,hui-view,hui-masonry-view,hui-sections-view,hui-panel-view")) {
+        if (e.scrollHeight - e.clientHeight > 20 && (!best || (e.scrollHeight - e.clientHeight) > (best.scrollHeight - best.clientHeight))) best = e;
+        if (e.shadowRoot) roots.push(e.shadowRoot);
+      }
+    }
+    if (best && best.scrollHeight > best.clientHeight) {
+      const before = best.scrollTop;
+      best.scrollTop = Math.max(0, Math.min(best.scrollHeight - best.clientHeight, before + delta));
+      return best.scrollTop !== before;
+    }
+    return false;
+  }
   function move(direction) {
     const list = collect();
     if (!list.length) { clear(); return "empty"; }
-    const index = list.indexOf(selected);
-    if (index < 0) return focus(direction === "PREVIOUS" ? list[list.length-1] : list[0]);
+    let index = list.indexOf(selected);
+    let anchor = selected;
+    if (index < 0) {
+      const a = findAnchor(list);
+      if (a >= 0) {
+        if (direction === "NEXT") return focus(list[Math.min(list.length - 1, a + 1)]);
+        if (direction === "PREVIOUS") return focus(list[Math.max(0, a - 1)]);
+        index = a;
+        anchor = list[a];
+      } else {
+        return focus(direction === "PREVIOUS" ? list[list.length-1] : list[0]);
+      }
+    }
     if (direction === "NEXT" || direction === "PREVIOUS") {
       const next = list[index + (direction === "NEXT" ? 1 : -1)];
       return next ? focus(next) : "edge";
@@ -130,11 +190,11 @@
       const r = el.getBoundingClientRect();
       return [r.x + r.width/2, r.y + r.height/2];
     };
-    const origin = center(selected);
+    const origin = center(anchor);
     let best = null, score = Infinity;
     let fallback = null, fallbackScore = Infinity;
     for (const el of list) {
-      if (el === selected) continue;
+      if (el === anchor) continue;
       const point = center(el);
       const forward = sign * (point[horizontal ? 0 : 1] - origin[horizontal ? 0 : 1]);
       const lateral = Math.abs(point[horizontal ? 1 : 0] - origin[horizontal ? 1 : 0]);
@@ -148,7 +208,12 @@
       }
     }
     const target = best || fallback;
-    return target ? focus(target) : "edge";
+    if (target) return focus(target);
+    if (!horizontal && scrollVertical(sign * 180)) {
+      paint();
+      return "scrolled";
+    }
+    return "edge";
   }
   function hit(el, x, y) {
     let top = document.elementFromPoint(x, y);
@@ -172,6 +237,7 @@
     const y = (Math.max(0, r.top) + Math.min(innerHeight, r.bottom))/2;
     if (!hit(el, x, y)) return "obscured";
     if (strategy === "DOM") {
+      lastConfirmedText = labelOf(el);
       el.click();
       return "click_sent";
     }
