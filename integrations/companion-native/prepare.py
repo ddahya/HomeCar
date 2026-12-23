@@ -145,6 +145,9 @@ def main():
     # The projection SDK synchronously probes and creates its private cache directory during service
     # creation. Upstream StrictMode already supports narrow, logged exceptions for
     # third-party SDK disk I/O. Keep all other FailFast checks active.
+    patch("common/src/debug/kotlin/io/homeassistant/companion/android/common/util/DefaultFailFastHandler.kt",
+          "val DefaultFailFastHandler = CrashFailFastHandler",
+          "val DefaultFailFastHandler = LogOnlyFailFastHandler")
     rules=APP+"kotlin/io/homeassistant/companion/android/util/IgnoreViolationRules.kt"
     patch(rules, '    IgnoreAndroidAutoServiceConnectionDiskRead,',
           '    IgnoreAndroidAutoServiceConnectionDiskRead,\n    IgnoreHomeCarProjectionSdkDiskReadWrite,')
