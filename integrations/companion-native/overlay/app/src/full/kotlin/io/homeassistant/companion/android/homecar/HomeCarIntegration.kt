@@ -10,6 +10,8 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.components.SingletonComponent
 import io.homeassistant.companion.android.common.data.servers.ServerManager
+import io.homeassistant.companion.android.frontend.navigation.FrontendTarget
+import io.homeassistant.companion.android.launch.LaunchActivity
 import java.util.function.Consumer
 import android.content.res.Configuration
 import android.content.res.Resources
@@ -149,16 +151,25 @@ object HomeCarIntegration {
 
     fun addPreferences(context: Context, group: PreferenceGroup) {
         val p = prefs(context)
+        val savedProfile = profile(context).takeIf { it in listOf("LEGACY", "BMW", "MERCEDES") } ?: "BMW"
+        val savedPath = p.getString("dashboard_path", "/").orEmpty().ifBlank { "/" }
         val controller = ListPreference(context).apply {
             key = "homecar_controller_profile"
             title = "HomeCar+ controller"
             order = -100
             isPersistent = false
-            entries = arrayOf("Touchscreen", "BMW iDrive", "Mercedes-Benz COMAND")
+            entries = arrayOf("Touchscreen only", "BMW iDrive + Touch", "Mercedes-Benz COMAND + Touch")
             entryValues = arrayOf("LEGACY", "BMW", "MERCEDES")
-            value = profile(context).takeIf { it in listOf("LEGACY", "BMW", "MERCEDES") } ?: "BMW"
             summaryProvider = ListPreference.SimpleSummaryProvider.getInstance()
-            setOnPreferenceChangeListener { _, v -> p.edit().putString("profile", v.toString()).commit() }
+            setOnPreferenceChangeListener { _, v ->
+                val next = v.toString()
+                if (p.edit().putString("profile", next).commit()) {
+                    value = next
+                    true
+                } else {
+                    false
+                }
+            }
         }
         val dashboard = EditTextPreference(context).apply {
             key = "homecar_dashboard_path"
@@ -166,24 +177,54 @@ object HomeCarIntegration {
             dialogTitle = "Dashboard path"
             order = -99
             isPersistent = false
-            text = p.getString("dashboard_path", "/")
-            dialogMessage = "Use / to open your Home Assistant default dashboard, or enter a custom dashboard path."
+            dialogMessage = "Use / to open your Home Assistant default dashboard, or enter a custom dashboard path (e.g. /lovelace/car)."
             summaryProvider = androidx.preference.Preference.SummaryProvider<EditTextPreference> { preference ->
                 val path = preference.text.orEmpty()
                 if (path.isBlank() || path == "/") "Home Assistant default dashboard" else path
             }
             setOnPreferenceChangeListener { _, v ->
-                val path = v.toString().trim().ifBlank { "/" }
-                validPath(path) && p.edit().putString("dashboard_path", path).remove("url").commit()
+                val raw = v.toString().trim()
+                val path = when {
+                    raw.isBlank() -> "/"
+                    raw.startsWith("/") -> raw
+                    else -> "/$raw"
+                }
+                if (validPath(path) && p.edit().putString("dashboard_path", path).remove("url").commit()) {
+                    text = path
+                    false
+                } else {
+                    false
+                }
             }
         }
         group.addPreference(controller)
         group.addPreference(dashboard)
+        // Set initial values after attaching to hierarchy so non-persistent preferences do not reset them to null.
+        controller.value = savedProfile
+        dashboard.text = savedPath
+        group.addPreference(androidx.preference.Preference(context).apply {
+            key = "homecar_open_ha_profile"
+            title = "HomeCar+ open HA User Profile"
+            summary = "Open Home Assistant user profile (default dashboard, theme, language)"
+            order = -98
+            isPersistent = false
+            setOnPreferenceClickListener {
+                val intent = LaunchActivity.newInstance(
+                    context,
+                    LaunchActivity.DeepLink.NavigateTo(
+                        FrontendTarget.fromRawPath("/profile/general"),
+                        ServerManager.SERVER_ID_ACTIVE,
+                    ),
+                ).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                context.startActivity(intent)
+                true
+            }
+        })
         group.addPreference(androidx.preference.Preference(context).apply {
             key = "homecar_startup_report"
             title = "HomeCar+ copy startup diagnostics"
             summary = "Copies recent projection stages without URLs or tokens"
-            order = -98
+            order = -97
             isPersistent = false
             setOnPreferenceClickListener {
                 val report = p.getString("startup_report", "").orEmpty().ifBlank { "No projection diagnostics recorded." }
