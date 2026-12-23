@@ -83,6 +83,9 @@ def main():
     patch(COMMON+"data/integration/impl/IntegrationRepositoryImpl.kt",
           'private const val APP_NAME = "Home Assistant"',
           'private const val APP_NAME = "HomeCar+"')
+    patch(COMMON+"data/prefs/PrefsRepositoryImpl.kt",
+          'gesture == HAGesture.SWIPE_DOWN_THREE -> GestureAction.QUICKBAR_DEFAULT',
+          'gesture == HAGesture.SWIPE_DOWN_THREE -> GestureAction.OPEN_APP_SETTINGS')
     patch(COMMON+"data/authentication/impl/AuthenticationService.kt",
           'const val CLIENT_ID = "https://home-assistant.io/android"',f'const val CLIENT_ID = "{CLIENT}"')
     vm=APP+"kotlin/io/homeassistant/companion/android/onboarding/connection/ConnectionViewModel.kt"
