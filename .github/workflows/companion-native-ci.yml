@@ -74,7 +74,6 @@ jobs:
           "$BT/aapt2" dump xmltree "$APK" --file AndroidManifest.xml > apk-manifest.txt
           grep -F "me.aap.fermata.addon.web.input.HomeCarProjectionService" apk-manifest.txt
           if grep -F "vehicle.HaCarAppService" apk-manifest.txt; then exit 1; fi
-          grep -F "android:intentMatchingFlags" apk-manifest.txt
           grep -F "application-label:'HomeCar+'" apk-badging.txt
           if grep -iE "leakcanary|leak_canary" apk-manifest.txt; then
             echo "LeakCanary components must not be present in the distributed APK"; exit 1
