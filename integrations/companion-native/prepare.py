@@ -278,6 +278,7 @@ private data object IgnoreHomeCarProjectionSdkDiskReadWrite : IgnoreViolationRul
     shutil.copytree(HERE/"overlay",dest,dirs_exist_ok=True)
     java_dir=dest/"app/src/full/java/me/aap/fermata/addon/web/input"
     shutil.copyfile(SOURCE/"java/me/aap/fermata/addon/web/input/PressTracker.java",java_dir/"PressTracker.java")
+    shutil.copyfile(SOURCE/"java/me/aap/fermata/addon/web/input/Detents.java",java_dir/"Detents.java")
     # Compile only the phone app; Automotive reuses full Kotlin sources and is out of scope.
     # Use a module-local copy of the projection code and exclude it from Automotive source reuse.
     # No upstream checkout files are overwritten in place.

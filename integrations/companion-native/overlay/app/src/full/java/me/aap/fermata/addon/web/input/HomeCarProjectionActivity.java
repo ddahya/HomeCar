@@ -9,6 +9,7 @@ import android.os.Handler;
 import android.os.Looper;
 import org.json.JSONTokener;
 import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.view.ViewGroup;
 import android.view.ViewConfiguration;
 import android.webkit.WebResourceRequest;
@@ -32,6 +33,7 @@ import static me.aap.fermata.addon.web.input.InputPolicy.Command;
  */
 public final class HomeCarProjectionActivity extends CarActivity {
     private final PressTracker tracker = new PressTracker();
+    private final Detents detents = new Detents();
     private WebView web;
     private LinearLayout root;
     private TextView status;
@@ -92,6 +94,7 @@ public final class HomeCarProjectionActivity extends CarActivity {
         status.setText("Connecting to Home Assistant…");
         status.setPadding(20,20,20,20);
         root.addView(status);
+        root.setOnGenericMotionListener((v, event) -> routeScroll(event));
         setContentView(root);
         stage("Projection content attached");
         gate = HomeCarIntegration.resolve(HomeCarProjectionActivity.this, config -> {
@@ -158,6 +161,7 @@ public final class HomeCarProjectionActivity extends CarActivity {
         web.getSettings().setMixedContentMode(android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         web.setFocusableInTouchMode(true);
         web.setOnKeyListener((v, code, event) -> route(event));
+        web.setOnGenericMotionListener((v, event) -> routeScroll(event));
         web.setOnTouchListener((v, event) -> { restorePath = null; return false; });
         web.setWebViewClient(new WebViewClient() {
             @Override public void onReceivedSslError(WebView v, android.webkit.SslErrorHandler handler, android.net.http.SslError error) {
@@ -168,7 +172,7 @@ public final class HomeCarProjectionActivity extends CarActivity {
                 return r.isForMainFrame() && !allowed(r.getUrl().toString());
             }
             @Override public void onPageStarted(WebView v, String u, android.graphics.Bitmap icon) {
-                ready = false; generation++; tracker.reset();
+                ready = false; generation++; tracker.reset(); detents.reset();
                 lastPath = null;
                 if (!allowed(u)) { v.stopLoading(); status.setVisibility(android.view.View.VISIBLE); status.setText("External navigation blocked."); }
             }
@@ -257,6 +261,22 @@ public final class HomeCarProjectionActivity extends CarActivity {
                 "window.homeCarController && window.homeCarController."+method,null);
     }
 
+    private boolean routeScroll(MotionEvent event) {
+        if (disposed || !ready || event.getActionMasked() != MotionEvent.ACTION_SCROLL) return false;
+        if ("LEGACY".equals(HomeCarIntegration.profile(HomeCarProjectionActivity.this))) return false;
+        int axis = MotionEvent.AXIS_SCROLL;
+        if (event.getAxisValue(axis) == 0) axis = MotionEvent.AXIS_VSCROLL;
+        if (event.getAxisValue(axis) == 0) axis = MotionEvent.AXIS_HSCROLL;
+        float delta = event.getAxisValue(axis);
+        if (delta == 0 || !Float.isFinite(delta)) return false;
+        restorePath = null;
+        int count = detents.steps(event.getDeviceId(), event.getSource(), axis, delta, event.getEventTime());
+        if (count == 0) return true;
+        String dir = ((count > 0) == (axis == MotionEvent.AXIS_HSCROLL)) ? "NEXT" : "PREVIOUS";
+        for (int i = 0; i < Math.abs(count); i++) dom("move('" + dir + "')");
+        return true;
+    }
+
     private boolean route(KeyEvent event) {
         if (disposed || event.getAction() == KeyEvent.ACTION_MULTIPLE) return false;
         if (event.getAction() == KeyEvent.ACTION_DOWN) restorePath = null;
@@ -298,6 +318,7 @@ public final class HomeCarProjectionActivity extends CarActivity {
         resumeHandler.removeCallbacks(sampleTask);
         persistSnapshot(true);
         tracker.reset();
+        detents.reset();
         if (web!=null) web.onPause();
         super.onPause();
     }

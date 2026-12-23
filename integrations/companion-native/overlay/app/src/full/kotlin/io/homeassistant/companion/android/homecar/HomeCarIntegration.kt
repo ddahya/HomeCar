@@ -98,7 +98,7 @@ object HomeCarIntegration {
     }
 
     @JvmStatic
-    fun profile(context: Context): String = prefs(context).getString("profile", "LEGACY") ?: "LEGACY"
+    fun profile(context: Context): String = prefs(context).getString("profile", "BMW") ?: "BMW"
 
     @JvmStatic
     fun diagnostics(context: Context): Boolean = prefs(context).getBoolean("diagnostics", false)
@@ -156,7 +156,7 @@ object HomeCarIntegration {
             isPersistent = false
             entries = arrayOf("Touchscreen", "BMW iDrive", "Mercedes-Benz COMAND")
             entryValues = arrayOf("LEGACY", "BMW", "MERCEDES")
-            value = profile(context).takeIf { it in listOf("LEGACY", "BMW", "MERCEDES") } ?: "LEGACY"
+            value = profile(context).takeIf { it in listOf("LEGACY", "BMW", "MERCEDES") } ?: "BMW"
             summaryProvider = ListPreference.SimpleSummaryProvider.getInstance()
             setOnPreferenceChangeListener { _, v -> p.edit().putString("profile", v.toString()).commit() }
         }
